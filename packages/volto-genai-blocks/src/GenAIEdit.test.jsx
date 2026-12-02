@@ -7,23 +7,23 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 import getGenAIEdit from './GenAIEdit';
 
-const mockPost = jest.fn();
+const mockPost = vi.fn();
 
-jest.mock('@plone/volto/helpers/Api/Api', () => ({
+vi.mock('@plone/volto/helpers/Api/Api', () => ({
   __esModule: true,
-  default: jest.fn(() => ({ post: mockPost })),
+  default: vi.fn(() => ({ post: mockPost })),
 }));
 
-jest.mock('@plone/volto/helpers/Url/Url', () => ({
+vi.mock('@plone/volto/helpers/Url/Url', () => ({
   __esModule: true,
   flattenToAppURL: (url) => url,
 }));
 
-jest.mock('@plone/volto/components/theme/Icon/Icon', () => {
+vi.mock('@plone/volto/components/theme/Icon/Icon', () => {
   const React = require('react');
   return {
     __esModule: true,
@@ -31,12 +31,12 @@ jest.mock('@plone/volto/components/theme/Icon/Icon', () => {
   };
 });
 
-jest.mock('@plone/volto/registry', () => ({
+vi.mock('@plone/volto/registry', () => ({
   __esModule: true,
   default: { settings: { genai: { compatibleBlocks: ['slate'] } } },
 }));
 
-jest.mock('semantic-ui-react', () => {
+vi.mock('semantic-ui-react', () => {
   const React = require('react');
   return {
     __esModule: true,
@@ -49,14 +49,14 @@ jest.mock('semantic-ui-react', () => {
   };
 });
 
-jest.mock('./icons/genai.svg', () => 'genai.svg', { virtual: true });
+vi.mock('./icons/genai.svg', () => ({ default: 'genai.svg' }));
 
 const Edit = () => <div>WrappedEditBlock</div>;
 const GenAIEdit = getGenAIEdit(Edit);
 
 const renderEdit = (props = {}) => {
-  const onChangeBlock = jest.fn();
-  const onChangeFormData = jest.fn();
+  const onChangeBlock = vi.fn();
+  const onChangeFormData = vi.fn();
   render(
     <IntlProvider locale="en" messages={{}}>
       <GenAIEdit
@@ -79,7 +79,7 @@ const renderEdit = (props = {}) => {
 
 describe('getGenAIEdit', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('renders only the wrapped edit for incompatible blocks', () => {

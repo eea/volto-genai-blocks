@@ -7,25 +7,25 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { toast } from 'react-toastify';
 import Toast from '@plone/volto/components/manage/Toast/Toast';
 
 import LLMSummaryWidget from './LLMSummaryWidget';
 
-const mockPost = jest.fn();
+const mockPost = vi.fn();
 
-jest.mock('@plone/volto/helpers/Api/Api', () => ({
+vi.mock('@plone/volto/helpers/Api/Api', () => ({
   __esModule: true,
-  default: jest.fn(() => ({ post: mockPost })),
+  default: vi.fn(() => ({ post: mockPost })),
 }));
 
-jest.mock('@plone/volto/helpers/Url/Url', () => ({
+vi.mock('@plone/volto/helpers/Url/Url', () => ({
   __esModule: true,
   flattenToAppURL: (url) => url,
 }));
 
-jest.mock('@plone/volto/components/theme/Icon/Icon', () => {
+vi.mock('@plone/volto/components/theme/Icon/Icon', () => {
   const React = require('react');
   return {
     __esModule: true,
@@ -33,7 +33,7 @@ jest.mock('@plone/volto/components/theme/Icon/Icon', () => {
   };
 });
 
-jest.mock('@plone/volto/components/manage/Widgets/TextareaWidget', () => {
+vi.mock('@plone/volto/components/manage/Widgets/TextareaWidget', () => {
   const React = require('react');
   return {
     __esModule: true,
@@ -46,21 +46,21 @@ jest.mock('@plone/volto/components/manage/Widgets/TextareaWidget', () => {
   };
 });
 
-jest.mock('react-redux', () => ({
+vi.mock('react-redux', () => ({
   __esModule: true,
   useSelector: (selector) =>
     selector({ content: { data: { '@id': 'http://localhost/page' } } }),
 }));
 
-jest.mock('react-toastify', () => ({
+vi.mock('react-toastify', () => ({
   __esModule: true,
-  toast: { success: jest.fn(), warn: jest.fn(), error: jest.fn() },
+  toast: { success: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-jest.mock('./icons/genai.svg', () => 'genai.svg', { virtual: true });
+vi.mock('./icons/genai.svg', () => ({ default: 'genai.svg' }));
 
 const renderWidget = (props = {}) => {
-  const onChange = jest.fn();
+  const onChange = vi.fn();
   render(
     <IntlProvider locale="en" messages={{}}>
       <LLMSummaryWidget
@@ -78,7 +78,7 @@ const renderWidget = (props = {}) => {
 
 describe('LLMSummaryWidget', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('shows the generate label when there is no value', () => {

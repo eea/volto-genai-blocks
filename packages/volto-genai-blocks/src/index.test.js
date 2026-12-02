@@ -1,12 +1,12 @@
 import applyConfig from './index';
 import LLMSummaryWidget from './LLMSummaryWidget';
 
-jest.mock('./GenAIEdit', () => ({
+vi.mock('./GenAIEdit', () => ({
   __esModule: true,
   default: (edit) => ({ wrappedEdit: edit }),
 }));
 
-jest.mock('./LLMSummaryWidget', () => ({
+vi.mock('./LLMSummaryWidget', () => ({
   __esModule: true,
   default: () => null,
 }));
