@@ -46,11 +46,19 @@ vi.mock('@plone/volto/components/manage/Widgets/TextareaWidget', () => {
   };
 });
 
+const { useSelectorMock } = vi.hoisted(() => ({ useSelectorMock: vi.fn() }));
+
 vi.mock('react-redux', () => ({
   __esModule: true,
-  useSelector: (selector) =>
-    selector({ content: { data: { '@id': 'http://localhost/page' } } }),
+  useSelector: useSelectorMock,
 }));
+
+const genAIState = (enabled = true) => ({
+  content: { data: { '@id': 'http://localhost/page' } },
+  reduxAsyncConnect: {
+    genAISettings: { enabled, features: { blocks: { enabled } } },
+  },
+});
 
 vi.mock('react-toastify', () => ({
   __esModule: true,
@@ -79,6 +87,23 @@ const renderWidget = (props = {}) => {
 describe('LLMSummaryWidget', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useSelectorMock.mockImplementation((selector) => selector(genAIState()));
+  });
+
+  it('hides the AI action when the form opted out', () => {
+    renderWidget({ formData: { title: 'Hello', allow_llm_summary: false } });
+
+    expect(screen.queryByText('Generate AI summary')).toBeNull();
+  });
+
+  it('hides the AI action when GenAI is disabled', () => {
+    useSelectorMock.mockImplementation((selector) =>
+      selector(genAIState(false)),
+    );
+
+    renderWidget();
+
+    expect(screen.queryByText('Generate AI summary')).toBeNull();
   });
 
   it('shows the generate label when there is no value', () => {

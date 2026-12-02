@@ -13,6 +13,21 @@ import getGenAIEdit from './GenAIEdit';
 
 const mockPost = vi.fn();
 
+vi.mock('react-redux', () => ({
+  __esModule: true,
+  useSelector: (selector) =>
+    selector({
+      reduxAsyncConnect: {
+        genAISettings: {
+          enabled: true,
+          features: {
+            blocks: { enabled: true, compatible_block_types: ['slate'] },
+          },
+        },
+      },
+    }),
+}));
+
 vi.mock('@plone/volto/helpers/Api/Api', () => ({
   __esModule: true,
   default: vi.fn(() => ({ post: mockPost })),

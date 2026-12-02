@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { Button, Confirm } from 'semantic-ui-react';
 import genaiSVG from './icons/genai.svg';
+import { isGenAIEnabled } from './helpers/genaiSettings';
 
 const messages = defineMessages({
   success: { id: 'Success', defaultMessage: 'Success' },
@@ -53,6 +54,8 @@ const LLMSummaryWidget = (props) => {
   const intl = useIntl();
   const properties = props.formData;
   const contentId = useSelector((state) => state.content?.data?.['@id']);
+  const genAIEnabled =
+    useSelector(isGenAIEnabled) && props.formData?.allow_llm_summary !== false;
   const api = useRef(new Api());
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -113,29 +116,31 @@ const LLMSummaryWidget = (props) => {
   return (
     <div className="llm-summary-widget">
       <TextareaWidget {...props} />
-      <div className="llm-summary-actions">
-        <Button
-          type="button"
-          size="tiny"
-          basic
-          primary
-          disabled={loading || !contentId}
-          loading={loading}
-          onClick={onClickButton}
-        >
-          <Icon name={genaiSVG} size="14px" />
-          <span>
-            {hasValue
-              ? intl.formatMessage(messages.regenerate)
-              : intl.formatMessage(messages.generate)}
-          </span>
-        </Button>
-        {hasValue && (
-          <span className="llm-summary-hint">
-            {intl.formatMessage(messages.hint)}
-          </span>
-        )}
-      </div>
+      {genAIEnabled && (
+        <div className="llm-summary-actions">
+          <Button
+            type="button"
+            size="tiny"
+            basic
+            primary
+            disabled={loading || !contentId}
+            loading={loading}
+            onClick={onClickButton}
+          >
+            <Icon name={genaiSVG} size="14px" />
+            <span>
+              {hasValue
+                ? intl.formatMessage(messages.regenerate)
+                : intl.formatMessage(messages.generate)}
+            </span>
+          </Button>
+          {hasValue && (
+            <span className="llm-summary-hint">
+              {intl.formatMessage(messages.hint)}
+            </span>
+          )}
+        </div>
+      )}
       <Confirm
         open={confirmOpen}
         header={intl.formatMessage(messages.confirmHeader)}

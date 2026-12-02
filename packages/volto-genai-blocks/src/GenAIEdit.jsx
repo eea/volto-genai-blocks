@@ -1,12 +1,13 @@
 import Icon from '@plone/volto/components/theme/Icon/Icon';
 import Api from '@plone/volto/helpers/Api/Api';
 import { flattenToAppURL } from '@plone/volto/helpers/Url/Url';
-import config from '@plone/volto/registry';
 import cx from 'classnames';
 import { useEffect, useRef, useState } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
+import { useSelector } from 'react-redux';
 import { Checkbox, Popup, TextArea } from 'semantic-ui-react';
 import genaiSVG from './icons/genai.svg';
+import { isBlockAIActive } from './helpers/genaiSettings';
 import './style.less';
 
 const messages = defineMessages({
@@ -59,8 +60,9 @@ function getGenAIEdit(Edit) {
       }
     }, [selected]);
 
-    const isCompatible =
-      config.settings.genai?.compatibleBlocks?.includes(data['@type']) || false;
+    const isCompatible = useSelector((state) =>
+      isBlockAIActive(state, data?.['@type']),
+    );
 
     if (!isCompatible || !selected) {
       return <Edit {...props} />;
