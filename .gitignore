@@ -24,3 +24,22 @@ videos
 .env.test.local
 .env.production.local
 *~
+.gemini*
+.gemini/
+gha-creds-*.json
+.coverage
+reference/
+specs/
+.*project
+.settings/
+.vscode
+acceptance/cypress/videos/
+acceptance/node_modules
+.storybook-build
+/core
+results
+/public
+
+# local links to sibling add-ons, created while developing them together
+/packages/*
+!/packages/volto-genai-blocks/

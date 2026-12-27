@@ -21,7 +21,7 @@ You need to first install the [release-it](https://github.com/release-it/release
    npm install -g release-it
    ```
 
-Release-it uses the configuration written in the [`.release-it.json`](./.release-it.json) file located in the root of the repository.
+Release-it uses the configuration written in the [`.release-it.json`](./packages/volto-genai-blocks/.release-it.json) file located in the root of the repository.
 
 Release-it is a tool that automates 4 important steps in the release process:
 
@@ -46,7 +46,7 @@ To configure the authentification, you need to export GITHUB_TOKEN for [GitHub](
 
 There are 3 yarn scripts that can be run to do the release
 
-##### yarn release-beta
+##### pnpm release-beta
 
 Automatically calculates and presents 3 beta versions - patch, minor and major for you to choose ( or Other for manual input).
 
@@ -58,11 +58,11 @@ Automatically calculates and presents 3 beta versions - patch, minor and major f
   Other, please specify...
 ```
 
-##### yarn release-major-beta
+##### pnpm release-major-beta
 
-Same as `yarn release-beta`, but with premajor version pre-selected.
+Same as `pnpm release-beta`, but with premajor version pre-selected.
 
-##### yarn release
+##### pnpm release
 
 Generic command, does not automatically add the `beta` to version, but you can still manually write it if you choose Other.
 

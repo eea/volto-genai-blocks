@@ -1,0 +1,93 @@
+{
+  "name": "@eeacms/volto-genai-blocks",
+  "version": "1.0.2",
+  "description": "Volto addon for AI-powered block generation and rewriting",
+  "main": "src/index.js",
+  "author": "European Environment Agency: IDM2 A-Team",
+  "license": "MIT",
+  "packageManager": "pnpm@10.20.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "homepage": "https://github.com/eea/volto-genai-blocks",
+  "keywords": [
+    "volto-addon",
+    "volto-block",
+    "volto-genai-block",
+    "volto",
+    "plone",
+    "react",
+    "genai"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:eea/volto-genai-blocks.git"
+  },
+  "scripts": {
+    "husky:install": "cd ../.. && husky install || true",
+    "release": "release-it",
+    "release-major-beta": "release-it major --preRelease=beta",
+    "release-beta": "release-it --preRelease=beta",
+    "release-major-alpha": "release-it major --preRelease=alpha",
+    "release-alpha": "release-it --preRelease=alpha",
+    "dry-release": "release-it --dry-run",
+    "test": "vitest --config ./vitest.config.mjs run --passWithNoTests",
+    "test:fix": "vitest --config ./vitest.config.mjs run --passWithNoTests --update",
+    "i18n": "rm -rf build/messages && NODE_ENV=production i18n --addon"
+  },
+  "lint-staged": {
+    "src/**/*.{js,jsx,ts,tsx,json}": [
+      "make lint-fix",
+      "make prettier-fix"
+    ],
+    "src/**/*.{jsx}": [
+      "make i18n"
+    ],
+    "src/**/*.{css,less}": [
+      "make stylelint-fix"
+    ]
+  },
+  "peerDependencies": {
+    "@plone/volto": ">=19.0.0 <20.0.0",
+    "classnames": "^2.5.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-intl": "^3.12.1",
+    "react-redux": "^8.1.2",
+    "react-toastify": "^5.5.0",
+    "semantic-ui-react": "^2.1.5"
+  },
+  "devDependencies": {
+    "@cypress/code-coverage": "^3.10.0",
+    "@plone/registry": "workspace:*",
+    "@plone/scripts": "workspace:*",
+    "@plone/types": "workspace:*",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@vitejs/plugin-react": "4.7.0",
+    "@vitest/coverage-istanbul": "3.2.7",
+    "cypress": "13.17.0",
+    "dotenv": "^16.3.2",
+    "husky": "^8.0.3",
+    "jsdom": "23.0.0",
+    "lint-staged": "^14.0.1",
+    "md5": "^2.3.0",
+    "react-redux": "8.1.2",
+    "redux-mock-store": "1.5.4",
+    "release-it": "^19.0.5",
+    "typescript": "^5.7.3",
+    "vite": "6.4.3",
+    "vitest": "3.2.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src",
+    "!src/**/*.{test,spec}.*",
+    "locales",
+    "CHANGELOG.md"
+  ]
+}
