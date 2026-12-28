@@ -4,13 +4,13 @@
 
 1. Make sure you have `docker` and `docker compose` installed and running on your machine:
 
-    ```Bash
-    git clone https://github.com/eea/volto-genai-blocks.git
-    cd volto-genai-blocks
-    git checkout -b bugfix-123456 develop
-    make
-    make start
-    ```
+   ```Bash
+   git clone https://github.com/eea/volto-genai-blocks.git
+   cd volto-genai-blocks
+   git checkout -b bugfix-123456 develop
+   make
+   make start
+   ```
 
 1. Wait for `Volto started at 0.0.0.0:3000` meesage
 
@@ -18,29 +18,28 @@
 
 1. Initialize git hooks
 
-    ```Bash
-    yarn prepare
-    ```
+   ```Bash
+   pnpm prepare
+   ```
 
 1. Happy hacking!
 
 ### Or add @eeacms/volto-genai-blocks to your Volto project
 
-Before starting make sure your development environment is properly set. See [Volto Developer Documentation](https://docs.voltocms.com/getting-started/install/)
+Before starting make sure your development environment is properly set. See the official Plone documentation for [creating a project with Cookieplone](https://6.docs.plone.org/install/create-project-cookieplone.html) and [installing an add-on in development mode in Volto 18 and 19](https://6.docs.plone.org/volto/development/add-ons/install-an-add-on-dev-18.html).
 
-1.  Make sure you have installed `yo`, `@plone/generator-volto` and `mrs-developer`
+For new Volto 18+ projects, use Cookieplone. It includes `mrs-developer` by default.
 
-        npm install -g yo @plone/generator-volto mrs-developer
+1.  Create a new Volto project with Cookieplone
 
-1.  Create new volto app
-
-        yo @plone/volto my-volto-project --addon @eeacms/volto-genai-blocks --skip-install
-        cd my-volto-project
+        uvx cookieplone project
+        cd project-title
 
 1.  Add the following to `mrs.developer.json`:
 
         {
             "volto-genai-blocks": {
+                "output": "packages",
                 "url": "https://github.com/eea/volto-genai-blocks.git",
                 "package": "@eeacms/volto-genai-blocks",
                 "branch": "develop",
@@ -48,28 +47,31 @@ Before starting make sure your development environment is properly set. See [Vol
             }
         }
 
-1.  Install
+1.  Add `@eeacms/volto-genai-blocks` to the `addons` key in your project `package.json`
 
-        make develop
-        yarn
+1.  Install or refresh the project setup
 
-1.  Start backend
+        make install
 
-        docker run --pull always -it --rm --name plone -p 8080:8080 -e SITE=Plone plone/plone-backend
+1.  Start backend in one terminal
 
-    ...wait for backend to setup and start - `Ready to handle requests`:
+        make backend-start
+
+    ...wait for backend to setup and start, ending with `Ready to handle requests`
 
     ...you can also check http://localhost:8080/Plone
 
-1.  Start frontend
+1.  Start frontend in a second terminal
 
-        yarn start
+        make frontend-start
 
 1.  Go to http://localhost:3000
 
 1.  Happy hacking!
 
-        cd src/addons/volto-genai-blocks/
+        cd packages/volto-genai-blocks
+
+Volto 18 and older use the yarn-based workflow from their own documentation.
 
 ## Cypress
 
@@ -80,27 +82,86 @@ project where you added `volto-genai-blocks` to `mrs.developer.json`
 
 Go to:
 
-  ```BASH
-  cd src/addons/volto-genai-blocks/
-  ```
+```BASH
+cd packages/volto-genai-blocks/
+```
 
 Start:
 
-  ```Bash
-  make
-  make start
-  ```
+```Bash
+make
+make start
+```
 
 This will build and start with Docker a clean `Plone backend` and `Volto Frontend` with `volto-genai-blocks` block installed.
 
 Open Cypress Interface:
 
-  ```Bash
-  make cypress-open
-  ```
+```Bash
+make cypress-open
+```
 
 Or run it:
 
-  ```Bash
-  make cypress-run
-  ```
+```Bash
+make cypress-run
+```
+
+## Secret Scanning
+
+This repository uses the Betterleaks GitHub Action to scan the current
+repository content on every push and pull request. The scan uses the rules in
+`.gitleaks.toml` and uploads a `betterleaks-report` artifact when a finding is
+detected.
+
+If the optional SMTP secrets are configured, failed scans also send an email to
+the last commit committer. The workflow expects these repository or
+organization secrets:
+
+- `SMTP_URL`
+- `SMTP_PORT` (optional, defaults to `25`)
+- `SMTP_EMAIL`
+- `SMTP_PASSWORD` (optional if the SMTP server does not require authentication)
+
+Port `465` is sent with direct TLS; other ports use the default SMTP handshake.
+The email includes a short finding summary from the redacted Betterleaks report,
+including the redacted matched line from each finding.
+
+There are three common outcomes:
+
+1. **Everything is OK.** The `Betterleaks / Scan for secrets` check is green and
+   no action is needed. Regular references to runtime values are OK, for example:
+
+   ```js
+   const tokenFromCookie = req.universalCookies.get('auth_token');
+   ```
+
+2. **A real secret was found.** The check is red and the workflow log asks you to
+   download the `betterleaks-report` artifact. Open the artifact from the GitHub
+   Actions run and check the reported file, line and rule. Remove the committed
+   value, move it to the proper secret store, and rotate it if it was exposed.
+   A report entry looks like this:
+
+   ```json
+   {
+     "RuleID": "secret-literal-assignment",
+     "File": "src/config.js",
+     "StartLine": 12,
+     "Secret": "[REDACTED]"
+   }
+   ```
+
+3. **The finding is a false positive.** Keep the value only if it is clearly not
+   sensitive, such as a test fixture, placeholder, or public example. Add
+   `betterleaks:allow` on the same line and include a short explanation in the
+   pull request.
+
+   ```js
+   const testPassword = 'admin'; //betterleaks:allow
+   ```
+
+   ```yaml
+   password: "admin" #betterleaks:allow
+   ```
+
+Do not add `betterleaks:allow` to real credentials.
